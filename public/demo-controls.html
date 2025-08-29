@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo-V3 Demo Controls</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .control-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .demo-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .action-button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+        .action-button:hover {
+            background: #229954;
+        }
+        .action-button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        .action-button.confirm {
+            background: #e67e22;
+        }
+        .action-button.confirm:hover {
+            background: #d35400;
+        }
+        .result {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 14px;
+            display: none;
+        }
+        .success {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        .error {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        .dashboard-link {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: background 0.3s;
+        }
+        .dashboard-link:hover {
+            background: #8e44ad;
+        }
+    </style>
+</head>
+<body>
+    <div class="control-card">
+        <div class="demo-badge">🎯 FLUXO-V3 DEMO</div>
+        <h2>Fluxo Image Agent Demo Controls</h2>
+        <p>Use these controls to create and manage demo fluxo-image agent workflows for testing the dashboard.</p>
+        
+        <button class="action-button" onclick="createDemoWorkflow()">
+            🤖 Create Fluxo-Image Agent & Workflow
+        </button>
+        
+        <button class="action-button" onclick="createStableWorkflows()">
+            🔒 Create Stable Workflows (Better for Testing Tracker)
+        </button>
+        
+        <button class="action-button confirm" onclick="confirmPayment()">
+            💳 Confirm Demo Payment & Complete Workflow
+        </button>
+        
+        <a href="/dashboard" class="dashboard-link" target="_blank">
+            📊 Open Dashboard
+        </a>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <div class="control-card">
+        <h3>💾 Persistence Controls</h3>
+        <p>Enhanced JSON persistence system - data survives server restarts!</p>
+        
+        <button class="action-button" onclick="viewStats()">
+            📈 View System Stats & Status History
+        </button>
+        
+        <button class="action-button" onclick="clearAllData()" style="background: #e74c3c;">
+            🗑️ Clear All Data (Only When Needed)
+        </button>
+        
+        <div id="statsResult" class="result"></div>
+    </div>
+
+    <div class="control-card">
+        <h3>📋 Instructions</h3>
+        <ol>
+            <li><strong>Create Demo:</strong> Click "Create Fluxo-Image Agent & Workflow" to add a demo Claude AI connection with a pending payment workflow</li>
+            <li><strong>Stable Workflows:</strong> Click "Create Stable Workflows" to add workflows that won't auto-complete - perfect for testing the Job Progress Tracker!</li>
+            <li><strong>Check Dashboard:</strong> Open the dashboard to see the new agents and workflows in the "Transactions" tab</li>
+            <li><strong>Test Job Tracker:</strong> Click "📊 Track" on any workflow to see the detailed Job Progress Tracker</li>
+            <li><strong>✨ Persistence Test:</strong> The Job Progress Tracker now stays open during auto-refreshes (every 5 seconds) and even survives page reloads!</li>
+            <li><strong>Complete Workflow:</strong> Click "Confirm Demo Payment" to simulate payment confirmation and image generation completion (now with slower timing)</li>
+        </ol>
+        
+        <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #27ae60;">
+            <strong>🎯 Fixed Issue:</strong> The Job Progress Tracker no longer disappears during dashboard auto-refreshes! 
+            The expanded state is now persisted in localStorage and survives data updates.
+        </div>
+    </div>
+
+    <script>
+        async function createDemoWorkflow() {
+            const button = event.target;
+            const result = document.getElementById('result');
+            
+            button.disabled = true;
+            button.textContent = '⏳ Creating Demo...';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/test-payment-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'create_demo'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        ✅ <strong>Demo Created Successfully!</strong><br/>
+                        📊 Agent: Fluxo Image Agent (demo_claude_connection_001)<br/>
+                        🔄 Workflow: fluxo-image-demo-workflow-001<br/>
+                        💰 Amount: $5.00<br/>
+                        📋 Status: Payment Pending<br/><br/>
+                        <strong>Next:</strong> Open dashboard to see the workflow, then click "Confirm Demo Payment"
+                    `;
+                    result.style.display = 'block';
+                    button.textContent = '✅ Demo Created - Check Dashboard!';
+                } else {
+                    throw new Error(data.message || 'Failed to create demo');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+                result.style.display = 'block';
+                button.textContent = '❌ Failed - Try Again';
+            }
+            
+            button.disabled = false;
+        }
+
+        async function createStableWorkflows() {
+            const button = event.target;
+            const result = document.getElementById('result');
+            
+            button.disabled = true;
+            button.textContent = '⏳ Creating Stable Workflows...';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/test-payment-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'create_stable_demos'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        ✅ <strong>Stable Workflows Created!</strong><br/>
+                        📊 Agent: Claude AI Desktop (Multi-Demo)<br/>
+                        🔒 Workflow 1: Fantasy castle (Payment Pending - Stable)<br/>
+                        🎨 Workflow 2: Abstract art (Generating Image - Stable)<br/>
+                        💰 Total: $17.50<br/><br/>
+                        <strong>These workflows won't auto-complete - perfect for testing the Job Progress Tracker!</strong>
+                    `;
+                    result.style.display = 'block';
+                    button.textContent = '✅ Stable Workflows Created!';
+                } else {
+                    throw new Error(data.message || 'Failed to create stable workflows');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+                result.style.display = 'block';
+                button.textContent = '❌ Failed - Try Again';
+            }
+            
+            button.disabled = false;
+        }
+
+        async function confirmPayment() {
+            const button = event.target;
+            const result = document.getElementById('result');
+            
+            button.disabled = true;
+            button.textContent = '⏳ Confirming Payment...';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/test-payment-page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'confirm_demo_payment'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        ✅ <strong>Payment Confirmed!</strong><br/>
+                        💳 Payment: Completed<br/>
+                        🎨 Image Generation: Started<br/>
+                        📸 Image URL: https://ik.imagekit.io/demo/mountain-landscape.jpg<br/>
+                        📋 Status: Will complete in ~4 seconds<br/><br/>
+                        <strong>Refresh dashboard to see the completed workflow!</strong>
+                    `;
+                    result.style.display = 'block';
+                    button.textContent = '✅ Payment Confirmed - Refresh Dashboard!';
+                } else {
+                    throw new Error(data.message || 'Failed to confirm payment');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+                result.style.display = 'block';
+                button.textContent = '❌ Failed - Try Again';
+            }
+            
+            button.disabled = false;
+        }
+
+        async function viewStats() {
+            const button = event.target;
+            const result = document.getElementById('statsResult');
+            
+            button.disabled = true;
+            button.textContent = '⏳ Loading Stats...';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/workflow/stats');
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    const stats = data.data.systemStats;
+                    const recentChanges = data.data.recentStatusChanges;
+                    
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        📊 <strong>System Stats:</strong><br/>
+                        🔌 Connections: ${stats.totalConnections}<br/>
+                        ⚡ Active Workflows: ${stats.totalActiveWorkflows}<br/>
+                        ✅ Completed Workflows: ${stats.totalCompletedWorkflows}<br/>
+                        📈 Status Changes: ${stats.totalStatusChanges}<br/>
+                        💰 Total Revenue: $${(stats.totalRevenue / 100).toFixed(2)}<br/>
+                        ⏱️ Uptime: ${Math.round(stats.uptime / 60000)}m<br/>
+                        💾 Storage: ${stats.storageFilePath}<br/>
+                        🧪 Test Mode: ${stats.isTestMode}<br/><br/>
+                        
+                        📋 <strong>Recent Status Changes:</strong><br/>
+                        ${recentChanges.map(change => 
+                            `${change.workflowId.slice(-8)}: ${change.from || 'NEW'} → ${change.to}`
+                        ).join('<br/>')}
+                    `;
+                    result.style.display = 'block';
+                } else {
+                    throw new Error(data.message || 'Failed to load stats');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+                result.style.display = 'block';
+            }
+            
+            button.disabled = false;
+            button.textContent = '📈 View System Stats & Status History';
+        }
+
+        async function clearAllData() {
+            if (!confirm('⚠️ Are you sure you want to clear ALL workflow data? This cannot be undone!')) {
+                return;
+            }
+            
+            const button = event.target;
+            const result = document.getElementById('statsResult');
+            
+            button.disabled = true;
+            button.textContent = '⏳ Clearing Data...';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/workflow/clear', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `
+                        ✅ <strong>All Data Cleared!</strong><br/>
+                        🗑️ Connections, workflows, and status history cleared<br/>
+                        💾 Persistent storage file deleted<br/>
+                        🔄 System reset to fresh state<br/><br/>
+                        <strong>Dashboard will now show empty state</strong>
+                    `;
+                    result.style.display = 'block';
+                } else {
+                    throw new Error(data.message || 'Failed to clear data');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ <strong>Error:</strong> ${error.message}`;
+                result.style.display = 'block';
+            }
+            
+            button.disabled = false;
+            button.textContent = '🗑️ Clear All Data (Only When Needed)';
+        }
+    </script>
+</body>
+</html> 
