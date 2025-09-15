@@ -41,7 +41,7 @@
     "@radix-ui/react-tooltip": "^1.2.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "convex": "^1.24.6",
+    "convex": "^1.27.0",
     "dotenv": "^16.5.0",
     "framer-motion": "^11.2.10",
     "imagekit": "^6.0.0",
